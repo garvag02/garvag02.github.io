@@ -62,3 +62,4 @@ Check out [our documentation](https://docs.astro.build) or jump into our [Discor
 
 This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
 "# garvag02.github.io" 
+"# garvag02.github.io" 
