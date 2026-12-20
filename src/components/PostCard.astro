@@ -1,0 +1,19 @@
+---
+// One card in a list of writing. Shayri cards show their first stanza as a teaser.
+import type { CollectionEntry } from 'astro:content';
+import { TYPES } from '../consts';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props { entry: CollectionEntry<'blog'>; }
+const { entry } = Astro.props;
+const t = TYPES[entry.data.type];
+const excerpt = entry.data.type === 'shayri'
+  ? (entry.body ?? '').trim().split(/\r?\n\s*\r?\n/)[0]
+  : null;
+---
+<a class="post" href={`/blog/${entry.id}/`} data-type={entry.data.type} style={`--c:${t.color}`}>
+  <div class="meta"><span class="tag">{t.label}</span><FormattedDate date={entry.data.pubDate} /></div>
+  <h3>{entry.data.title}</h3>
+  {entry.data.description && <p>{entry.data.description}</p>}
+  {excerpt && <p class="excerpt">{excerpt}</p>}
+</a>

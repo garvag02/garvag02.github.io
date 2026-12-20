@@ -2,25 +2,29 @@
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
-<header>
-  <nav aria-label="Main navigation">
-    <a class="brand" href="/" aria-label={SITE_TITLE + ' home'}>
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f4f4f5"/><path d="M23 11a8 8 0 1 0 0 10v-6h-8v4h4v1a4 4 0 1 1 0-8l3 2z" fill="#101013"/></svg>
-      <span>{SITE_TITLE}</span>
-    </a>
-    <div class="links"><HeaderLink href="/">Home</HeaderLink><HeaderLink href="/blog">Writing</HeaderLink><HeaderLink href="/about">About</HeaderLink></div>
-    <a class="github" href="https://github.com/garvag02" aria-label="Garv on GitHub">GitHub <span aria-hidden="true">↗</span></a>
+<header class="site-header">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/" aria-label={SITE_TITLE + ' home'}><i>G</i><span>{SITE_TITLE}</span></a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <HeaderLink href="/blog">Writing</HeaderLink>
+        <HeaderLink href="/about">About</HeaderLink>
+      </div>
+      <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch between dark and light">Theme</button>
+    </div>
   </nav>
 </header>
-<style>
-  header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #ffffff16; background: #101013df; backdrop-filter: blur(18px); }
-  nav { max-width: 1200px; margin: auto; padding: 14px 28px; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -.035em; font-size: 20px; white-space: nowrap; }
-  .brand svg { width: 32px; height: 32px; }
-  .links { display: flex; align-items: center; gap: 5px; }
-  .links :global(a) { color: var(--muted); font-size: 15px; padding: 7px 13px; border-radius: 8px; text-decoration: none; transition: color .2s, background .2s; }
-  .links :global(a.active), .links :global(a:hover) { background: #ffffff0d; color: var(--ink); text-decoration: none; }
-  .github { font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none; border: 1px solid #ffffff25; border-radius: 9px; padding: 7px 13px; transition: background .2s; }
-  .github:hover { background: #ffffff12; }
-  @media(max-width: 640px) { nav { padding: 12px 18px; gap: 8px; min-height: 60px; } .brand span, .github { display: none; } .links :global(a) { padding: 7px 11px; } }
-</style>
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-btn') as HTMLButtonElement;
+  const isLight = () =>
+    root.dataset.theme ? root.dataset.theme === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+  const label = () => { btn.textContent = isLight() ? 'Dark' : 'Light'; };
+  label();
+  btn.addEventListener('click', () => {
+    const next = isLight() ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    label();
+  });
+</script>

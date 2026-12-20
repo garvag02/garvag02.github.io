@@ -1,9 +1,28 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, GITHUB_URL, INKS } from '../consts';
 ---
-<footer><div><span>© {new Date().getFullYear()} {SITE_TITLE}</span><nav aria-label="Footer"><a href="/blog">Writing</a><a href="/rss.xml">RSS</a><a href="https://github.com/garvag02">GitHub ↗</a></nav></div></footer>
-<style>
-  footer { border-top: 1px solid var(--line); margin-top: 48px; }
-  footer > div { max-width: 1160px; margin: auto; padding: 24px 28px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 15px; }
-  nav { display: flex; gap: 20px; } a { color: var(--muted); text-decoration: none; } a:hover { text-decoration: underline; }
-</style>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© {new Date().getFullYear()} {SITE_TITLE}</span>
+    <div class="inkpick" role="group" aria-label="Ink colour">
+      Ink
+      {INKS.map((i) => <button class="sw" type="button" style={`--c:${i.value}`} aria-label={`${i.name} ink`} aria-pressed="false" data-ink={i.value}></button>)}
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/blog">Writing</a><a href="/rss.xml">RSS</a><a href={GITHUB_URL}>GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+<script>
+  const swatches = Array.from(document.querySelectorAll<HTMLButtonElement>('.sw'));
+  const mark = (v: string) => swatches.forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.ink === v)));
+  mark(document.documentElement.style.getPropertyValue('--ink-c').trim());
+  swatches.forEach((s) =>
+    s.addEventListener('click', () => {
+      const v = s.dataset.ink!;
+      document.documentElement.style.setProperty('--ink-c', v);
+      try { localStorage.setItem('ink', v); } catch {}
+      mark(v);
+    })
+  );
+</script>

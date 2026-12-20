@@ -1,44 +1,54 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-const posts = (await getCollection('blog')).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
-<!doctype html>
-<html lang="en">
-  <head><BaseHead title="Writing | Garv Agarwal" description="Notes on data, analytics, and projects by Garv Agarwal." /></head>
-  <body>
-    <Header />
-    <main>
-      <div class="eyebrow">THE JOURNAL</div>
-      <h1>Writing</h1>
-      <p class="intro">Notes on data, analytics, and things I’m building.</p>
-      <div class="entries">
-        {posts.map((post,i) => <a class="entry" href={`/blog/${post.id}/`}>
-          <span class="number">{String(i+1).padStart(2,'0')}</span>
-          <div class="copy"><div class="date"><FormattedDate date={post.data.pubDate} /></div><h2>{post.data.title}</h2><p>{post.data.description}</p></div>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a>)}
-      </div>
-    </main>
-    <Footer />
-  </body>
-</html>
-<style>
-  main { max-width: 900px; min-height: 60vh; padding: clamp(40px, 7vw, 96px) 0 32px; }
-  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--accent); margin-bottom: 12px; }
-  h1 { margin: 0 0 12px; font-size: clamp(3.3rem, 7vw, 6rem); letter-spacing: -.065em; }
-  .intro { color: var(--muted); font-size: 1.25rem; margin-bottom: 44px; }
-  .entries { border-top: 1px solid var(--line); }
-  .entry { display: flex; align-items: center; gap: 22px; padding: 22px 12px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .25s; }
-  .entry:hover { background: #ffffff08; }
-  .number { font: 13px ui-monospace, monospace; color: var(--muted); align-self: start; padding-top: 5px; }
-  .copy { flex: 1; }
-  .date, p { color: var(--muted); font-size: 15px; margin: 0; }
-  h2 { margin: 3px 0; font-size: 1.5rem; }
-  .arrow { color: var(--muted); font-size: 22px; transition: transform .25s; }
-  .entry:hover .arrow { transform: translate(3px,-3px); color: var(--accent); }
-  @media(max-width: 520px) { .entry { gap: 12px; padding: 18px 0; } }
-</style>
+<Base title="Writing | Garv Agarwal" description="Poems, shayri and notes by Garv Agarwal, each kept with its date.">
+  <section class="page-head">
+    <h1>Writing</h1>
+    <p>Poems, shayri and notes. Each piece carries the date it was written.</p>
+  </section>
+
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Filter by kind">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-f="note" aria-pressed="false">Notes</button>
+      <button class="chip" type="button" data-f="poem" aria-pressed="false">Poems</button>
+      <button class="chip" type="button" data-f="shayri" aria-pressed="false">Shayri</button>
+    </div>
+    <input class="find" id="find" type="search" placeholder="Search the writing" aria-label="Search the writing" />
+  </div>
+
+  <div class="list" id="list">
+    {posts.map((entry) => <PostCard entry={entry} />)}
+  </div>
+  <p class="empty" id="empty" hidden>Nothing here yet. Try another word.</p>
+</Base>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#list .post'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+  const find = document.getElementById('find') as HTMLInputElement;
+  const empty = document.getElementById('empty')!;
+  let kind = 'all';
+  const apply = () => {
+    const q = find.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (kind === 'all' || c.dataset.type === kind) && (!q || (c.textContent ?? '').toLowerCase().includes(q));
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+  };
+  chips.forEach((b) =>
+    b.addEventListener('click', () => {
+      kind = b.dataset.f ?? 'all';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    })
+  );
+  find.addEventListener('input', apply);
+</script>

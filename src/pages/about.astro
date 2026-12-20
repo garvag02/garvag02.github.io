@@ -1,25 +1,17 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import Base from '../layouts/Base.astro';
+import WatchQuest from '../components/WatchQuest.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head><BaseHead title="About | Garv Agarwal" description="About Garv Agarwal and this personal blog." /></head>
-  <body>
-    <Header />
-    <main class="about">
-      <div class="label">ABOUT</div>
-      <h1>About me</h1>
-      <p>I’m Garv Agarwal. This is my personal space for notes on data, analytics, and things I’m building.</p>
-      <p>Here you’ll find writing and ideas as I develop them over time.</p>
-      <p><a href="/blog">Browse my writing →</a></p>
-    </main>
-    <Footer />
-  </body>
-</html>
-<style>
-  .about { max-width: 760px; min-height: 55vh; }
-  .label { font-size: 12px; letter-spacing: .15em; font-weight: 700; color: var(--accent-dark); margin-bottom: 12px; }
-  .about p { max-width: 640px; color: var(--muted); font-size: 1.2rem; }
-</style>
+<Base title="About | Garv Agarwal" description="About Garv Agarwal and this personal blog.">
+  <section class="page-head">
+    <h1>About me</h1>
+    <p>I’m Garv Agarwal. This is my personal space for poems, shayri, and notes on data, analytics, and the things I’m building.</p>
+    <p>Here you’ll find writing and ideas as I develop them over time.</p>
+    <a class="link" href="/blog">Browse my writing</a>
+  </section>
+
+  <section>
+    <h2>Interests</h2>
+    <WatchQuest />
+  </section>
+</Base>
