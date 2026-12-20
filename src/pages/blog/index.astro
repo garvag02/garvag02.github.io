@@ -1,112 +1,44 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
-
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = (await getCollection('blog')).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
-
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
+  <head><BaseHead title="Writing | Garv Agarwal" description="Notes on data, analytics, and projects by Garv Agarwal." /></head>
+  <body>
+    <Header />
+    <main>
+      <div class="eyebrow">THE JOURNAL</div>
+      <h1>Writing</h1>
+      <p class="intro">Notes on data, analytics, and things I’m building.</p>
+      <div class="entries">
+        {posts.map((post,i) => <a class="entry" href={`/blog/${post.id}/`}>
+          <span class="number">{String(i+1).padStart(2,'0')}</span>
+          <div class="copy"><div class="date"><FormattedDate date={post.data.pubDate} /></div><h2>{post.data.title}</h2><p>{post.data.description}</p></div>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>)}
+      </div>
+    </main>
+    <Footer />
+  </body>
 </html>
+<style>
+  main { max-width: 900px; min-height: 60vh; padding: clamp(40px, 7vw, 96px) 0 32px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--accent); margin-bottom: 12px; }
+  h1 { margin: 0 0 12px; font-size: clamp(3.3rem, 7vw, 6rem); letter-spacing: -.065em; }
+  .intro { color: var(--muted); font-size: 1.25rem; margin-bottom: 44px; }
+  .entries { border-top: 1px solid var(--line); }
+  .entry { display: flex; align-items: center; gap: 22px; padding: 22px 12px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .25s; }
+  .entry:hover { background: #ffffff08; }
+  .number { font: 13px ui-monospace, monospace; color: var(--muted); align-self: start; padding-top: 5px; }
+  .copy { flex: 1; }
+  .date, p { color: var(--muted); font-size: 15px; margin: 0; }
+  h2 { margin: 3px 0; font-size: 1.5rem; }
+  .arrow { color: var(--muted); font-size: 22px; transition: transform .25s; }
+  .entry:hover .arrow { transform: translate(3px,-3px); color: var(--accent); }
+  @media(max-width: 520px) { .entry { gap: 12px; padding: 18px 0; } }
+</style>

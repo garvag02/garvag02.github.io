@@ -1,65 +1,44 @@
-# Astro Starter Kit: Blog
+# Garv Agarwal · Personal Blogsite
 
-```sh
-npm create astro@latest -- --template blog
+An Astro personal blog for notes on data, analytics, and projects.
+
+## Local development
+
+Install Node.js 22.23.4 or newer. From PowerShell
+
+```powershell
+Set-Location C:\Personal_Blogsite
+npm.cmd ci
+npm.cmd run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open the local address printed by Astro. To build and preview
 
-Features:
-
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+```powershell
+npm.cmd run build
+npm.cmd run preview
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Publishing
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+The repository is configured for GitHub Pages at https://garvag02.github.io/. The workflow in .github/workflows/deploy.yml builds and deploys pushes to main. In the repository's Settings → Pages, select GitHub Actions as the source if it is not already configured.
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+After reviewing your changes and building successfully
 
-Any static assets, like images, can be placed in the `public/` directory.
+```powershell
+git status
+git diff
+git add .
+git commit -m "Personalize blog site"
+git push origin main
+```
 
-## 🧞 Commands
+Check the repository's Actions tab for deployment progress. A push publishes changes once the workflow succeeds.
 
-All commands are run from the root of the project, from a terminal:
+## Editing
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
-"# garvag02.github.io" 
-"# garvag02.github.io" 
+- Site identity lives in src/consts.ts.
+- Homepage and about copy live in src/pages.
+- Shared styles live in src/styles/global.css.
+- Add Markdown or MDX posts in src/content/blog.
+- Project decisions and remaining preferences are in PROJECT_CONTEXT.md.
