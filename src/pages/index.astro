@@ -1,128 +1,229 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import { getCollection } from 'astro:content';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+// Homepage: everything in the list comes from src/content/blog (notes, poems, shayri).
+import { getCollection, render } from 'astro:content';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
-const year = new Date().getFullYear();
+const meta = {
+  note:   { label: 'Note',   c: 'var(--o)' },
+  poem:   { label: 'Poem',   c: 'var(--p)' },
+  shayri: { label: 'Shayri', c: 'var(--l)' },
+};
+const entries = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const items = await Promise.all(
+  entries.map(async (e) => ({
+    e,
+    m: meta[e.data.type],
+    Content: e.data.type === 'shayri' ? (await render(e)).Content : null,
+  }))
+);
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <!doctype html>
 <html lang="en">
-  <head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
-  <body>
-    <Header />
-    <main>
-      <section class="hero">
-        <div class="intro">
-          <h1>Garv Agarwal</h1>
-          <p class="tagline">Words, poems &amp; notes, each one dated.</p>
-          <p class="lead">A small corner of the internet where I write things down and keep them. Some are poems, some are thoughts, and some are notes on the work I do with data.</p>
-          <div class="actions">
-            <a class="primary" href="/blog">Read the writing</a>
-            <a class="secondary" href="/about">About me</a>
-          </div>
-        </div>
-
-        <svg class="stamp" viewBox="0 0 300 300" role="img" aria-label={`Rubber stamp: write it down, date it, keep it. ${year}.`}>
-          <defs>
-            <path id="ring" d="M150,150 m-110,0 a110,110 0 1,1 220,0 a110,110 0 1,1 -220,0" />
-            <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n" />
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" />
-            </filter>
-          </defs>
-          <g filter="url(#rough)" fill="none" stroke="currentColor">
-            <circle cx="150" cy="150" r="140" stroke-width="5" />
-            <circle cx="150" cy="150" r="128" stroke-width="1.5" />
-            <circle cx="150" cy="150" r="82" stroke-width="2" />
-            <text class="ring-text" fill="currentColor" stroke="none">
-              <textPath href="#ring" textLength="688" lengthAdjust="spacing">write it down • date it • keep it • write it down • date it • keep it • </textPath>
-            </text>
-            <text x="150" y="168" text-anchor="middle" class="stamp-year" fill="currentColor" stroke="none">{year}</text>
-          </g>
-        </svg>
-      </section>
-
-      <section class="recent" id="latest">
-        <div class="section-heading">
-          <h2>Latest writing</h2>
-          <a href="/blog">All writing</a>
-        </div>
-
-        {posts.length === 0 && <p class="empty">The first piece is on its way.</p>}
-
-        <div class="entries">
-          {posts.map((post, i) => (
-            <a class="entry" href={`/blog/${post.id}/`} data-tone={i % 4}>
-              <span class="date-stamp"><FormattedDate date={post.data.pubDate} /></span>
-              <div class="entry-copy">
-                <h3>{post.data.title}</h3>
-                <p>{post.data.description}</p>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-    </main>
-    <Footer />
-  </body>
-</html>
-<style>
-  main { width: min(100% - 56px, 1100px); padding: 0; }
-
-  /* hero */
-  .hero { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: clamp(24px, 5vw, 72px); padding: clamp(44px, 7vw, 96px) 0 clamp(36px, 5vw, 72px); }
-  h1 { font-size: clamp(3rem, 7.2vw, 6rem); line-height: 1; letter-spacing: -.02em; margin: 0 0 14px; }
-  .tagline { font-family: var(--font-hand); font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.1; color: var(--t1); margin: 0 0 22px; }
-  .lead { max-width: 46ch; font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.6; color: var(--muted); }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  .actions a { display: inline-block; font-size: 17px; font-weight: 700; text-decoration: none; padding: 11px 22px; border-radius: 8px; border: 2px solid var(--accent); transition: transform .2s ease, background .2s ease; }
-  .primary { background: var(--accent); color: var(--on-accent); }
-  .primary:hover { background: var(--accent-dark); color: var(--on-accent); transform: translateY(-2px); }
-  .secondary { color: var(--accent-dark); }
-  .secondary:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); transform: translateY(-2px); }
-
-  /* the rubber stamp: the one memorable element on the page */
-  .stamp { width: min(100%, 340px); justify-self: center; color: var(--t0); transform: rotate(-9deg); opacity: .92; }
-  .ring-text { font-family: var(--font-display); font-size: 17px; letter-spacing: .02em; }
-  .stamp-year { font-family: var(--font-display); font-size: 46px; }
-  @media (prefers-color-scheme: light) { .stamp { mix-blend-mode: multiply; } }
-
-  /* list of writing */
-  .recent { border-top: 2px solid var(--ink); padding: 40px 0 24px; }
-  .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .section-heading h2 { margin: 0; }
-  .section-heading > a { color: var(--accent-dark); font-weight: 700; white-space: nowrap; }
-  .empty { color: var(--muted); padding: 12px 0 24px; margin: 0; }
-
-  .entry { display: grid; grid-template-columns: 11rem 1fr; gap: 28px; align-items: start; padding: 26px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-  .entry:last-child { border-bottom: 1px solid var(--line); }
-  .entry[data-tone="0"] { --tone: var(--t0); }
-  .entry[data-tone="1"] { --tone: var(--t1); }
-  .entry[data-tone="2"] { --tone: var(--t2); }
-  .entry[data-tone="3"] { --tone: var(--t3); }
-
-  /* date stamp: coloured, slightly crooked, like it was pressed by hand */
-  .date-stamp { display: inline-block; justify-self: start; font-family: var(--font-hand); font-weight: 700; font-size: 1.35rem; line-height: 1; white-space: nowrap; color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent); border: 2px solid var(--tone); outline: 1px solid var(--tone); outline-offset: 3px; border-radius: 6px; padding: 8px 13px 7px; margin: 4px 0 0 4px; transform: rotate(-2.5deg); transition: transform .2s ease; }
-  .entry[data-tone="1"] .date-stamp { transform: rotate(1.8deg); }
-  .entry[data-tone="2"] .date-stamp { transform: rotate(-1.2deg); }
-  .entry[data-tone="3"] .date-stamp { transform: rotate(2.4deg); }
-  .entry:hover .date-stamp, .entry:focus-visible .date-stamp { transform: rotate(0) scale(1.05); }
-
-  .entry-copy h3 { margin: 0 0 4px; }
-  .entry-copy p { color: var(--muted); margin: 0; font-size: 17px; }
-  .entry:hover h3, .entry:focus-visible h3 { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-
-  @media (max-width: 760px) {
-    main { width: calc(100% - 36px); }
-    .hero { grid-template-columns: 1fr; padding: 36px 0 28px; }
-    h1 { font-size: clamp(2.8rem, 14vw, 4rem); }
-    .stamp { width: min(70%, 260px); justify-self: start; margin-top: 6px; }
-    .entry { grid-template-columns: 1fr; gap: 14px; padding: 22px 0; }
-  }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garv’s blog: theme preview</title>
+<meta name="claude:search" content="Preview of a personal writing blog homepage with a dark, bold look: an animated feather dipped in ink drawing a long flowing line, a typing tagline, ink colour swatches, stats, post search and filters, a list of writing cards, and shayri (Urdu and Hindi couplets) with meanings mixed into the writing list as colour-tagged cards. Has dark and light modes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<style is:global>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--o:#ff6a3d;--p:#8f9bff;--l:#e6ff4d;--stub-ink:#14121c;--ink-c:#ff6a3d}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:'Manrope',system-ui,sans-serif;font-size:15px;line-height:1.55;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+body[data-mode=dark]{--bg:#0e0d12;--panel:#17161d;--ink:#f6f3ee;--muted:#aaa7b6;--line:#ffffff22}
+body[data-mode=light]{--bg:#f6f4fa;--panel:#fff;--ink:#14121c;--muted:#5a566a;--line:#14121c22}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--ink-c);z-index:20}
+.ctl{display:flex;gap:10px;align-items:center;padding:9px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:3px;background:var(--panel);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wrap{width:min(100% - 32px,880px);margin:auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.mark{display:flex;align-items:center;gap:9px;font-family:'Unbounded',sans-serif;font-weight:800;font-size:.8rem}
+.mark i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink-c);color:var(--stub-ink);font-style:normal;transition:background .3s}
+.links{display:flex;gap:20px;font-weight:700;font-size:14px}
+.links a{padding-bottom:2px;border-bottom:3px solid transparent}
+.links a:first-child{border-color:var(--ink-c)}
+.hero{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:center;padding:clamp(20px,4vw,44px) 0 clamp(20px,3vw,32px);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px;overflow:hidden}
+.glow{position:absolute;width:320px;height:320px;left:0;top:0;border-radius:50%;background:radial-gradient(var(--ink-c),transparent 65%);opacity:.14;pointer-events:none;transform:translate(-50%,-50%);transition:opacity .3s}
+h1{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(2rem,7.2vw,3.8rem);line-height:1.04;letter-spacing:-.04em;margin:0 0 14px}
+h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.type-line{font-size:clamp(1rem,2vw,1.2rem);font-weight:700;margin:0 0 6px;min-height:1.6em}
+.type-line b{color:var(--ink-c);font-weight:800}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--ink-c);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{color:var(--muted);max-width:44ch;margin:0 0 16px;font-size:14.5px}
+.inkpick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700}
+.sw{width:22px;height:22px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--c);padding:0;transition:transform .15s}
+.sw:hover{transform:scale(1.2)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:18px}
+.btn{padding:10px 20px;border-radius:9px;font-weight:800;font-size:14px;background:var(--ink-c);color:var(--stub-ink);transition:transform .15s,background .3s}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.ghost{font-weight:800;font-size:14px;border-bottom:3px solid var(--p);padding-bottom:1px}
+.art{position:relative;z-index:1}
+.art svg{width:100%;height:auto;display:block;overflow:visible}
+.trail{fill:none;stroke:var(--ink-c);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 8s ease-in-out infinite;transition:stroke .3s}
+.feather{offset-path:path("M10 205 C60 120 100 250 160 175 S240 80 290 150 S370 240 410 140 S450 60 470 90");offset-rotate:0deg;offset-distance:0%;animation:fly 8s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:1}65%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes fly{0%{offset-distance:0%}65%,100%{offset-distance:100%}}
+@supports not (offset-path:path("M0 0")){.feather{transform:translate(470px,90px);animation:none}}
+.vane{fill:var(--ink-c);transition:fill .3s}
+.pot{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stat b{display:block;font-family:'Unbounded',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);padding:5px 14px;border-radius:99px;font-weight:700;font-size:13px;transition:background .15s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.find{flex:1;min-width:150px;max-width:260px;margin-left:auto;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13.5px}
+.find::placeholder{color:var(--muted)}
+.cols{margin-top:18px}
+.cols h2{font-family:'Unbounded',sans-serif;font-weight:800;font-size:.95rem;letter-spacing:-.02em;margin:0 0 12px}
+.list{display:grid;gap:12px}
+.post{display:block;padding:15px 18px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;opacity:0;transform:translateY(14px);transition:transform .25s,opacity .5s}
+.post.in{opacity:1;transform:none}
+.post.in:hover{transform:translateY(-3px)}
+.meta{display:flex;gap:10px;align-items:center;margin-bottom:7px;font-size:12px;color:var(--muted);font-weight:700}
+.type{font-weight:800;padding:1px 9px;border-radius:6px;background:var(--c);color:var(--stub-ink)}
+.post h3{font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(1rem,2.4vw,1.15rem);letter-spacing:-.02em;line-height:1.2;margin:0 0 4px}
+.post p{margin:0;color:var(--muted);font-size:14px}
+.post:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--c)}
+.post .verse p{margin:0 0 2px;color:inherit;font-family:'Unbounded',sans-serif;font-weight:500;font-size:.88rem;line-height:1.6;letter-spacing:-.01em;white-space:pre-line}
+.mean{margin:10px 0 0;white-space:pre-line;font-size:13.5px;color:var(--muted);display:none}
+.post.open .mean{display:block}
+.post button{margin-top:10px;border:0;background:transparent;padding:0;font-weight:800;font-size:12.5px;border-bottom:2px solid var(--p)}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.none{display:none;margin:30px 0;text-align:center;color:var(--muted);font-weight:700}
+.quote{margin:34px 0 0;padding:20px 22px;border-radius:14px;border:1px dashed var(--line);background:var(--panel);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.quote p{margin:0;font-family:'Unbounded',sans-serif;font-weight:500;font-size:clamp(.95rem,2.2vw,1.15rem);line-height:1.35;letter-spacing:-.02em;max-width:34ch}
+.quote button{border:1px solid var(--line);background:transparent;padding:7px 14px;border-radius:9px;font-weight:800;font-size:13px}
+footer{padding:36px 0 28px;color:var(--muted);font-size:13px}
+#top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;border:0;background:var(--ink-c);color:var(--stub-ink);font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s,transform .15s}
+#top.on{opacity:1;pointer-events:auto}
+#top:hover{transform:translateY(-3px)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.art{order:-1;max-width:420px}}
+@media(max-width:480px){.find{max-width:none;margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.trail{animation:none;stroke-dashoffset:0}.feather{animation:none;offset-distance:100%}.caret{animation:none}.post{opacity:1;transform:none}}
 </style>
+</head>
+<body data-mode="dark">
+<div id="bar"></div>
+<div class="ctl"><span>Preview:</span>
+  <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="dark" aria-pressed="true">Dark</button><button type="button" data-mode="light" aria-pressed="false">Light</button></div>
+</div>
+<div class="wrap">
+  <nav>
+    <div class="mark"><i>G</i>Garv Agarwal</div>
+    <div class="links"><a href="#">Writing</a><a href="#">About</a></div>
+  </nav>
+  <section class="hero" id="hero">
+    <div class="glow" id="glow"></div>
+    <div>
+      <h1>Garv<span>Agarwal</span></h1>
+      <p class="type-line"><span id="tw"></span><span class="caret"></span></p>
+      <p class="lead">A small corner of the internet where I write things down and keep them: poems, thoughts, and notes on the work I do with data.</p>
+      <div class="inkpick">Ink
+        <button class="sw" style="--c:#ff6a3d" aria-label="Orange ink" aria-pressed="true" data-ink="#ff6a3d"></button>
+        <button class="sw" style="--c:#8f9bff" aria-label="Violet ink" aria-pressed="false" data-ink="#8f9bff"></button>
+        <button class="sw" style="--c:#e6ff4d" aria-label="Lime ink" aria-pressed="false" data-ink="#e6ff4d"></button>
+        <button class="sw" style="--c:#3dd6c6" aria-label="Teal ink" aria-pressed="false" data-ink="#3dd6c6"></button>
+      </div>
+      <div class="btns"><a class="btn" href="#w">Read the writing</a><a class="ghost" href="#">About me</a></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 490 270">
+        <defs><linearGradient id="vg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--ink-c)"/><stop offset="1" stop-color="var(--p)"/></linearGradient></defs>
+        <path class="trail" pathLength="1" d="M10 205 C60 120 100 250 160 175 S240 80 290 150 S370 240 410 140 S450 60 470 90"/>
+        <g transform="translate(6 205)"><path class="pot" d="M-14 -6 h28 v12 q0 8 -8 8 h-12 q-8 0 -8 -8z"/><rect class="pot" x="-9" y="-12" width="18" height="7" rx="2"/><ellipse cx="0" cy="-12" rx="7" ry="2" fill="var(--ink-c)"/></g>
+        <g class="feather">
+          <path d="M2 -3 C-10 -50 18 -105 86 -138 C78 -92 52 -30 2 -3Z" fill="url(#vg)"/>
+          <path d="M2 -3 C20 -35 48 -78 86 -138" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M20 -60 l-14 -4 M34 -80 l-14 -6 M50 -100 l-12 -8 M30 -52 l10 -10 M46 -70 l10 -12" stroke="var(--bg)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+          <path d="M0 0 l4 -10 l-7 0z" fill="var(--ink)"/>
+          <circle cx="0" cy="3" r="3" fill="var(--ink-c)"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b id="np">0</b><span>Pieces written</span></div>
+    <div class="stat"><b id="npo">0</b><span>Poems</span></div>
+    <div class="stat"><b id="nsh">0</b><span>Shayri</span></div>
+  </div>
+  <div class="tools" id="w">
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="Note" aria-pressed="false">Notes</button>
+      <button class="chip" data-f="Poem" aria-pressed="false">Poems</button>
+      <button class="chip" data-f="Shayri" aria-pressed="false">Shayri</button>
+    </div>
+    <input class="find" id="find" type="search" placeholder="Search the writing" aria-label="Search the writing">
+  </div>
+  <div class="cols">
+    <section>
+      <div class="list">
+        {items.map(({ e, Content, m }) =>
+          e.data.type === 'shayri' ? (
+            <div class="post" data-t={m.label} style={`--c:${m.c}`}>
+              <div class="meta"><span class="type">{m.label}</span><span>{fmt(e.data.pubDate)}</span></div>
+              <div class="verse"><Content /></div>
+              {e.data.meaning && (<><p class="mean">{e.data.meaning}</p><button type="button">Meaning</button></>)}
+            </div>
+          ) : (
+            <a class="post" href={`/blog/${e.id}/`} data-t={m.label} style={`--c:${m.c}`}>
+              <div class="meta"><span class="type">{m.label}</span><span>{fmt(e.data.pubDate)}</span></div>
+              <h3>{e.data.title}</h3>
+              {e.data.description && <p>{e.data.description}</p>}
+            </a>
+          )
+        )}
+      </div>
+      <div class="none" id="none">Nothing here yet. Try another word.</div>
+    </section>
+  </div>
+  <div class="quote"><p id="q"></p><button type="button" id="qb">Another line</button></div>
+  <footer>© 2026 Garv Agarwal</footer>
+</div>
+<button id="top" type="button" aria-label="Back to top">↑</button>
+<script>
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return Array.from((r||document).querySelectorAll(s))};
+$$('button[data-mode]').forEach(function(b){b.addEventListener('click',function(){document.body.dataset.mode=b.dataset.mode;$$('button[data-mode]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+$$('.sw').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.setProperty('--ink-c',b.dataset.ink);$$('.sw').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})})});
+function count(el,to){var t0=null;function s(t){t0=t0||t;var p=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(s)}requestAnimationFrame(s)}
+count($('#np'),$$('.post').length);count($('#npo'),$$('.post[data-t=Poem]').length);count($('#nsh'),$$('.post[data-t=Shayri]').length);
+$$('.post button').forEach(function(b){b.addEventListener('click',function(){var c=b.parentNode.classList.toggle('open');b.textContent=c?'Hide meaning':'Meaning'})});
+var words=['dated.','poems.','notes.','things worth keeping.'],wi=0,ci=0,del=false,tw=$('#tw');
+(function tick(){var w=words[wi];tw.innerHTML='Words, <b>'+w.slice(0,ci)+'</b>';
+if(!del&&ci<w.length){ci++;setTimeout(tick,85)}else if(!del){del=true;setTimeout(tick,1300)}else if(ci>0){ci--;setTimeout(tick,40)}else{del=false;wi=(wi+1)%words.length;setTimeout(tick,250)}})();
+var hero=$('#hero'),glow=$('#glow');
+hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();glow.style.left=(e.clientX-r.left)+'px';glow.style.top=(e.clientY-r.top)+'px'});
+var tk=$$('.post'),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+tk.forEach(function(t){io.observe(t)});
+var f='all';
+function apply(){var q=$('#find').value.trim().toLowerCase(),any=0;
+tk.forEach(function(t){var ok=(f==='all'||t.dataset.t===f)&&(!q||t.textContent.toLowerCase().indexOf(q)>-1);t.style.display=ok?'':'none';if(ok){any++;t.classList.add('in')}});
+$('#none').style.display=any?'none':'block'}
+$$('.chip').forEach(function(c){c.addEventListener('click',function(){f=c.dataset.f;$$('.chip').forEach(function(x){x.setAttribute('aria-pressed',String(x===c))});apply()})});
+$('#find').addEventListener('input',apply);
+var lines=['Write it down before it leaves.','Small notes, kept long.','Every post carries its date.','Ink dries, words stay.'],li=0;
+function ql(){$('#q').textContent=lines[li]}ql();
+$('#qb').addEventListener('click',function(){li=(li+1)%lines.length;ql()});
+var bar=$('#bar'),top=$('#top');
+function sc(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(m>0?h.scrollTop/m:0)+')';top.classList.toggle('on',h.scrollTop>400)}
+addEventListener('scroll',sc,{passive:true});sc();
+top.addEventListener('click',function(){scrollTo({top:0})});
+</script>
+</body>
+</html>
