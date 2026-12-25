@@ -1,0 +1,36 @@
+---
+// Share / copy buttons under a post. Copy verse only shows for shayri.
+interface Props { title: string; showVerse?: boolean; }
+const { title, showVerse = false } = Astro.props;
+---
+<div class="actions" data-title={title}>
+  <button type="button" data-share>Share</button>
+  {showVerse && <button type="button" data-verse>Copy verse</button>}
+  <span class="sr-only" role="status" aria-live="polite" data-status></span>
+</div>
+<script>
+  const bar = document.querySelector<HTMLElement>('.actions');
+  if (bar) {
+    const status = bar.querySelector<HTMLElement>('[data-status]')!;
+    const flash = (btn: HTMLButtonElement, msg: string) => {
+      const old = btn.textContent;
+      btn.textContent = msg;
+      status.textContent = msg;
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    };
+    const copy = async (text: string) => {
+      try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+    };
+    bar.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const data = { title: bar.dataset.title, url: location.href };
+      if (navigator.share) { try { await navigator.share(data); return; } catch { /* cancelled */ } }
+      flash(btn, (await copy(location.href)) ? 'Link copied' : 'Copy the address bar');
+    });
+    bar.querySelector<HTMLButtonElement>('[data-verse]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const verse = document.querySelector<HTMLElement>('.verse')?.innerText ?? '';
+      flash(btn, (await copy(verse)) ? 'Verse copied' : 'Could not copy');
+    });
+  }
+</script>

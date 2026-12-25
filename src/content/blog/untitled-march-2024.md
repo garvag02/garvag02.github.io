@@ -1,6 +1,6 @@
 ---
 title: 'Shattered Promises'
-description: 'A poem from March 2024.'
+description: 'Written in March 2024 and kept exactly as it came.'
 type: poem
 pubDate: 'Mar 1 2024'
 ---

@@ -33,3 +33,16 @@ Dark by default, follows the device's light/dark setting, and the header button 
 
 ## Not designed yet
 Typography scale, spacing, card styles, post page layout, About page content, Watch quest scoring, and a real watched list.
+
+## Photos, share cards, search
+- Photos: see photos/README.md (scripts/photos.mjs, src/lib/photos.ts).
+- Share cards: src/pages/og/[slug].png.ts and src/lib/card.ts, built at build time.
+- Writing search covers full text and shayri meanings.
+
+## Next steps
+1. Photo sets the post's colour.
+2. Photos that follow the poem's stanzas.
+3. Printed-photo treatment (border, caption, date).
+4. Couplet-by-couplet meaning (first align 14 verse and 15 meaning stanzas).
+5. Voice recitation button.
+6. Smooth page transitions.

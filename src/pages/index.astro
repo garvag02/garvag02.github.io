@@ -1,20 +1,27 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
-import { SITE_DESCRIPTION } from '../consts';
+import { getPosts } from '../utils/posts';
+import { SITE_DESCRIPTION, LINES } from '../consts';
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = await getPosts();
 const count = (t: string) => posts.filter((p) => p.data.type === t).length;
-const latest = posts.slice(0, 4);
+const pinned = posts.find((p) => p.data.featured);
+const latest = posts.filter((p) => p !== pinned).slice(0, 4);
+const hrefs = posts.map((p) => `/blog/${p.id}/`);
 ---
 <Base title="Garv Agarwal" description={SITE_DESCRIPTION}>
   <section class="hero">
     <div>
       <h1>Garv<span>Agarwal</span></h1>
       <p class="tagline">Words, dated.</p>
+      <button class="line" id="line" type="button" title="Tap for another line" data-lines={JSON.stringify(LINES)}>{LINES[0]}</button>
       <p class="lead">A small corner of the internet where I write things down and keep them: poems, shayri, and notes on the work I do with data.</p>
-      <div class="btns"><a class="btn" href="/blog">Read the writing</a><a class="link" href="/about">About me</a></div>
+      <div class="btns">
+        <a class="btn" href="/blog">Read the writing</a>
+        <button class="btn ghost" id="surprise" type="button" data-hrefs={JSON.stringify(hrefs)}>Surprise me</button>
+        <a class="link" href="/about">About me</a>
+      </div>
     </div>
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 490 270">
@@ -38,8 +45,31 @@ const latest = posts.slice(0, 4);
     <div class="stat"><b>{count('shayri')}</b><span>Shayri</span></div>
   </div>
 
+  {pinned && (
+    <section>
+      <p class="pinned-label">Start here</p>
+      <div class="list" style="margin-bottom:28px"><PostCard entry={pinned} pinned /></div>
+    </section>
+  )}
+
   <section>
     <div class="section-head"><h2>Latest</h2><a class="link" href="/blog">All writing</a></div>
     <div class="list">{latest.map((entry) => <PostCard entry={entry} />)}</div>
   </section>
 </Base>
+
+<script>
+  const lineBtn = document.getElementById('line') as HTMLButtonElement | null;
+  if (lineBtn) {
+    const lines: string[] = JSON.parse(lineBtn.dataset.lines ?? '[]');
+    let i = lines.length ? Math.floor(Math.random() * lines.length) : 0;
+    const show = () => { if (lines.length) lineBtn.textContent = lines[i]; };
+    show();
+    lineBtn.addEventListener('click', () => { i = (i + 1 + Math.floor(Math.random() * Math.max(1, lines.length - 1))) % lines.length; show(); });
+  }
+  const surprise = document.getElementById('surprise') as HTMLButtonElement | null;
+  surprise?.addEventListener('click', () => {
+    const hrefs: string[] = JSON.parse(surprise.dataset.hrefs ?? '[]');
+    if (hrefs.length) location.href = hrefs[Math.floor(Math.random() * hrefs.length)];
+  });
+</script>

@@ -1,8 +1,9 @@
 ---
-import { SITE_TITLE, GITHUB_URL, INKS } from '../consts';
+import { SITE_TITLE, GITHUB_URL, INKS, COPY } from '../consts';
 ---
 <footer class="site-footer">
   <div class="wrap">
+    <p class="foot-line">{COPY.footerLine}</p>
     <span>© {new Date().getFullYear()} {SITE_TITLE}</span>
     <div class="inkpick" role="group" aria-label="Ink colour">
       Ink

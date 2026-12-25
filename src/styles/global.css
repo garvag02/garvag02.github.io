@@ -164,7 +164,10 @@ main { padding-bottom: 24px; min-height: 60vh; }
 .post-page header .meta { font-size: 13px; }
 .post-page h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 8px 0 0; }
 .hero-image { margin-bottom: 24px; }
-.hero-image img { border-radius: var(--radius); width: 100%; }
+/* photos keep their own shape; tall ones are limited by height, never cropped */
+.hero-image img { border-radius: var(--radius); width: auto; max-height: 80vh; margin-inline: auto; }
+.photos { columns: 2 240px; column-gap: 12px; margin-top: 32px; }
+.photos img { width: 100%; margin-bottom: 12px; border-radius: var(--radius); break-inside: avoid; }
 .prose { font-size: 1.1rem; line-height: 1.75; }
 .prose a { border-bottom: 2px solid var(--ink-c); }
 .prose blockquote { margin: 1.2em 0; padding-left: 18px; border-left: 4px solid var(--ink-c); color: var(--muted); }

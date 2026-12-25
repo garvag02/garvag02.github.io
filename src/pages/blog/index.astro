@@ -34,10 +34,10 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueO
   const empty = document.getElementById('empty')!;
   let kind = 'all';
   const apply = () => {
-    const q = find.value.trim().toLowerCase();
+    const q = find.value.trim().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').toLowerCase();
     let shown = 0;
     cards.forEach((c) => {
-      const ok = (kind === 'all' || c.dataset.type === kind) && (!q || (c.textContent ?? '').toLowerCase().includes(q));
+      const ok = (kind === 'all' || c.dataset.type === kind) && (!q || (c.dataset.search ?? '').includes(q));
       c.hidden = !ok;
       if (ok) shown++;
     });

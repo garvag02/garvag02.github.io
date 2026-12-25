@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import { COPY } from '../consts';
 ---
 <Base title="Not found | Garv Agarwal" description="This page does not exist.">
   <section class="page-head">
-    <h1>Not found</h1>
-    <p>That page is not here. It may have moved, or never existed.</p>
-    <a class="btn" href="/">Back home</a>
+    <h1>{COPY.notFoundTitle}</h1>
+    <p>{COPY.notFoundText}</p>
+    <a class="btn" href="/">Back home</a> <a class="link" href="/blog">or read something</a>
   </section>
 </Base>

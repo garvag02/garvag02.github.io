@@ -6,6 +6,9 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "photos": "node scripts/photos.mjs",
+    "predev": "npm run photos",
+    "prebuild": "npm run photos",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -15,7 +18,10 @@
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/manrope": "^5.3.2",
+    "@fontsource/unbounded": "^5.3.1",
     "astro": "^7.5.2",
+    "satori": "^0.67.1",
     "sharp": "^0.35.0"
   }
 }

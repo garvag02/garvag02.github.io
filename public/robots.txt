@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://garvag02.github.io/sitemap-index.xml

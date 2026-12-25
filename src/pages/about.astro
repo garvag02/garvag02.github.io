@@ -1,17 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import WatchQuest from '../components/WatchQuest.astro';
+import { GITHUB_URL } from '../consts';
 ---
 <Base title="About | Garv Agarwal" description="About Garv Agarwal and this personal blog.">
   <section class="page-head">
     <h1>About me</h1>
     <p>I’m Garv Agarwal. This is my personal space for poems, shayri, and notes on data, analytics, and the things I’m building.</p>
-    <p>Here you’ll find writing and ideas as I develop them over time.</p>
+    <p>Here you’ll find writing and ideas as I develop them over time. Everything carries its date, so you can watch the thinking change.</p>
     <a class="link" href="/blog">Browse my writing</a>
   </section>
 
   <section>
     <h2>Interests</h2>
     <WatchQuest />
+  </section>
+
+  <section class="elsewhere">
+    <h2>Elsewhere</h2>
+    <ul>
+      <li><a class="link" href={GITHUB_URL}>GitHub ↗</a></li>
+      <li><a class="link" href="/rss.xml">RSS feed</a></li>
+    </ul>
   </section>
 </Base>

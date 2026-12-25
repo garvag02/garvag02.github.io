@@ -1,13 +1,23 @@
 ---
 import { watched } from '../data/watched';
-const movies = watched.filter((s) => s.kind === 'movie').length;
-const series = watched.filter((s) => s.kind === 'series').length;
+import { SCORE_MAX } from '../consts';
+const real = watched.filter((s) => !s.soon);
+const movies = real.filter((s) => s.kind === 'movie').length;
+const series = real.filter((s) => s.kind === 'series').length;
+const scored = real.filter((s) => typeof s.score === 'number');
+const avg = scored.length ? (scored.reduce((a, s) => a + (s.score ?? 0), 0) / scored.length).toFixed(1) : null;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 ---
 <section class="quest" aria-labelledby="quest-title">
   <h3 id="quest-title">Watch quest</h3>
   <p class="quest-sub">
-    Every film and series I finish becomes a stop on this trail.
-    <span class="quest-count">{movies} movies, {series} webseries cleared.</span>
+    Every film and series I finish plants a flag on this trail. Tap a stop to read why it stayed.
+    <span class="quest-count">
+      {real.length === 0
+        ? 'The trail is waiting for its first flag.'
+        : `${plural(movies, 'movie', 'movies')}, ${plural(series, 'series', 'series')} cleared.`}
+      {avg && ` Average score ${avg}/${SCORE_MAX}.`}
+    </span>
   </p>
 
   <div class="quest-filters" role="group" aria-label="Filter stops">
@@ -18,12 +28,15 @@ const series = watched.filter((s) => s.kind === 'series').length;
 
   <ol class="trail">
     {watched.map((s) => (
-      <li data-kind={s.kind}>
+      <li data-kind={s.kind} class:list={{ soon: s.soon }}>
         <span class={`node ${s.kind}`} aria-hidden="true"></span>
         <details>
           <summary>
             <span class="t">{s.title}</span>
-            <span class="m">{s.kind === 'movie' ? 'Movie' : 'Webseries'}{s.year ? `, ${s.year}` : ''}</span>
+            <span class="m">
+              {s.soon ? 'Seat reserved' : (s.kind === 'movie' ? 'Movie' : 'Webseries') + (s.year ? `, ${s.year}` : '')}
+              {typeof s.score === 'number' && ` · ${s.score}/${SCORE_MAX}`}
+            </span>
           </summary>
           {s.note && <p class="note">{s.note}</p>}
         </details>
@@ -90,6 +103,8 @@ const series = watched.filter((s) => s.kind === 'series').length;
   summary::-webkit-details-marker { display: none; }
   .t { display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
   .m { display: block; font-size: .9rem; opacity: .7; }
+  li.soon { opacity: .6; }
+  li.soon .node { background: transparent; border: 2px dashed var(--q-line); }
   .note { margin: .5rem 0 0; max-width: 40ch; opacity: .9; }
   li[data-side='left'] .note { margin-left: auto; }
   details[open] .t { color: var(--q-movie); }
