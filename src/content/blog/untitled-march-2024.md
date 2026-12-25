@@ -1,6 +1,6 @@
 ---
 title: 'Shattered Promises'
-description: 'Written in March 2024 and kept exactly as it came.'
+description: 'Written in March 2024 for Srijan Magazine and it actually got published!'
 type: poem
 pubDate: 'Mar 1 2024'
 ---
