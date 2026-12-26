@@ -13,8 +13,12 @@ export type Stop = {
 };
 
 export const watched: Stop[] = [
-  { title: 'A film worth a flag', kind: 'movie', year: 2026, soon: true,
-    note: 'This seat is reserved. Open src/data/watched.ts and give it a real title and one honest line about why it stayed.' },
-  { title: 'A series worth a late night', kind: 'series', year: 2026, soon: true,
-    note: 'Also reserved. Scores are optional, so the story alone is enough for now.' },
+  { title: 'Me Before You', kind: 'movie', year: 2016, soon: true,
+    note: 'This movie not only fixates on the point of precious life, but also instantiates the importance of meaningful relations and respect value of bond.' },
+  { title: 'Prahaar', kind: 'movie', year: 2026, soon: true,
+    note: 'Great Movie, Amazing performance. Keeps you involved till the last minute.' },
+  { title: 'Avengers Doomsday', kind: 'movie', year: 2026, soon: true,
+    note: 'Fancy budget, but does not meet Marvel standards, feels too rushed.' },
+  { title: 'Dhindora', kind: 'series', year: 2026, soon: true,
+    note: 'A Light hearted quick watch. Feels like a present for BB fans!' },
 ];
